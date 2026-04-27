@@ -10,7 +10,10 @@ export interface Book {
 export interface Bookmark {
 	id?: number;
 	bookId: number;
-	citedText: string;
-	comment: string;
-	createdAt: Date;
+	text: string;
+	note?: string;
+	chapter?: string;
+	page?: number;
+	time: number;
+	color?: string;
 }

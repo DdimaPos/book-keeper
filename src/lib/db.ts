@@ -11,4 +11,9 @@ db.version(1).stores({
 	bookmarks: '++id, bookId, createdAt'
 });
 
+db.version(2).stores({
+	books: '++id, title, author, liked, createdAt',
+	bookmarks: '++id, bookId, time'
+});
+
 export { db };
