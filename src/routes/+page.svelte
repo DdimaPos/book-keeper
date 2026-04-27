@@ -1,11 +1,17 @@
 <script lang="ts">
 	import { browser } from '$app/environment';
 	import type { Book } from '$lib/types';
-	import { getAllBooks, toggleLike, deleteBook } from '$lib/services/book.service';
+	import {
+		getAllBooks,
+		toggleLike,
+		deleteBook,
+		exportLibrary,
+		importLibrary
+	} from '$lib/services/book.service';
 	import BookCard from '$lib/components/BookCard.svelte';
 	import FilterBar from '$lib/components/FilterBar.svelte';
 	import * as AlertDialog from '$lib/components/ui/alert-dialog';
-	import { BookOpen, Plus } from 'lucide-svelte';
+	import { BookOpen, Plus, Import, Download } from 'lucide-svelte';
 	import { Button } from '$lib/components/ui/button';
 
 	let books = $state<Book[]>([]);
@@ -16,6 +22,9 @@
 
 	let deleteDialogOpen = $state(false);
 	let bookToDelete = $state<number | null>(null);
+
+	let importMessage = $state('');
+	let fileInput = $state<HTMLInputElement | undefined>(undefined);
 
 	async function loadBooks() {
 		books = await getAllBooks({
@@ -53,12 +62,66 @@
 			await loadBooks();
 		}
 	}
+
+	async function handleImportLibrary(e: Event) {
+		const input = e.target as HTMLInputElement;
+		const file = input.files?.[0];
+		if (!file) return;
+
+		importMessage = '';
+		try {
+			const content = await file.text();
+			const parsed = JSON.parse(content);
+			if (!parsed.books || !Array.isArray(parsed.books)) {
+				importMessage = 'Invalid file: no "books" array found.';
+				return;
+			}
+			const { added, skipped } = await importLibrary(parsed);
+			importMessage = `Imported ${added} book${added !== 1 ? 's' : ''}${skipped > 0 ? `, ${skipped} duplicate${skipped !== 1 ? 's' : ''} skipped` : ''}.`;
+			await loadBooks();
+		} catch {
+			importMessage = 'Failed to parse JSON file.';
+		}
+		input.value = '';
+	}
+
+	async function handleExportLibrary() {
+		const json = await exportLibrary();
+		const blob = new Blob([json], { type: 'application/json' });
+		const url = URL.createObjectURL(blob);
+		const a = document.createElement('a');
+		a.href = url;
+		a.download = 'library-export.json';
+		a.click();
+		URL.revokeObjectURL(url);
+	}
 </script>
 
 <div class="space-y-6">
-	<div class="flex items-center justify-between">
+	<div class="flex flex-wrap items-center justify-between gap-2">
 		<h1 class="text-3xl font-bold">My Library</h1>
+		<div class="flex items-center gap-2">
+			<input
+				bind:this={fileInput}
+				type="file"
+				accept=".json"
+				onchange={handleImportLibrary}
+				class="hidden"
+			/>
+			<Button variant="outline" size="sm" onclick={() => fileInput?.click()}>
+				<Import class="mr-1 h-4 w-4" />
+				Import Library
+			</Button>
+			<Button variant="outline" size="sm" onclick={handleExportLibrary}>
+				<Download class="mr-1 h-4 w-4" />
+				Export Library
+			</Button>
+		</div>
 	</div>
+
+	{#if importMessage}
+		<p class="text-sm text-muted-foreground">{importMessage}</p>
+	{/if}
 
 	<FilterBar bind:search bind:sort bind:likedOnly />
 
