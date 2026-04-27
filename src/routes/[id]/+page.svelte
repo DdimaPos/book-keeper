@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { base } from '$app/paths';
 	import { browser } from '$app/environment';
 	import { goto } from '$app/navigation';
 	import type { Book, Bookmark } from '$lib/types';
@@ -60,7 +61,7 @@
 	async function loadData() {
 		book = await getBook(data.id);
 		if (!book) {
-			goto('/');
+			goto(`${base}/`);
 			return;
 		}
 		bookmarks = await getBookmarks(data.id);
@@ -136,7 +137,7 @@
 
 	async function confirmDeleteBook() {
 		await deleteBook(data.id);
-		goto('/');
+		goto(`${base}/`);
 	}
 
 	function handleDeleteBookmarkClick(id: number) {
@@ -166,7 +167,7 @@
 {:else if book}
 	<div class="space-y-8">
 		<a
-			href="/"
+			href="{base}/"
 			class="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
 		>
 			<ArrowLeft class="h-4 w-4" />

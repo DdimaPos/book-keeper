@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { base } from '$app/paths';
 	import { goto } from '$app/navigation';
 	import { Button } from '$lib/components/ui/button';
 	import { Input } from '$lib/components/ui/input';
@@ -37,13 +38,13 @@
 			author: author.trim(),
 			coverImage
 		});
-		goto('/');
+		goto(`${base}/`);
 	}
 </script>
 
 <div class="mx-auto max-w-lg">
 	<a
-		href="/"
+		href="{base}/"
 		class="mb-6 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
 	>
 		<ArrowLeft class="h-4 w-4" />

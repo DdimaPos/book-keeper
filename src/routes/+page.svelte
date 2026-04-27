@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { base } from '$app/paths';
 	import { browser } from '$app/environment';
 	import type { Book } from '$lib/types';
 	import {
@@ -136,7 +137,7 @@
 				<p class="text-muted-foreground">No books match your filters.</p>
 			{:else}
 				<p class="text-muted-foreground">Your library is empty.</p>
-				<a href="/add">
+				<a href="{base}/add">
 					<Button>
 						<Plus class="mr-1 h-4 w-4" />
 						Add your first book

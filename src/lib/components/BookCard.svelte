@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { base } from '$app/paths';
 	import type { Book } from '$lib/types';
 	import { Button } from '$lib/components/ui/button';
 	import { Heart, Trash2, BookOpen } from 'lucide-svelte';
@@ -15,7 +16,7 @@
 </script>
 
 <a
-	href="/{book.id}"
+	href="{base}/{book.id}"
 	class="group relative block overflow-hidden rounded-lg border bg-card shadow-sm transition-shadow hover:shadow-md"
 >
 	<div class="aspect-[2/3] w-full overflow-hidden bg-muted">
